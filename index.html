@@ -1,335 +1,845 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#141517">
-<title>Shift &amp; Pay</title>
-<link rel="manifest" id="manifest">
-<style>
-  :root{
-    --bg:#141517;--card:#1E2023;--line:#2E3136;--text:#EDEDE9;--dim:#9A9C9F;
-    --amber:#F5B301;--amberdark:#3A3010;--green:#7BC96F;--red:#E06C60;
-  }
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--text);
-    font-family:'Avenir Next','Segoe UI',system-ui,sans-serif;padding-bottom:70px}
-  .wrap{max-width:560px;margin:0 auto;padding:0 14px}
-  header{border-bottom:1px solid var(--line);padding:18px 0 12px;margin-bottom:14px}
-  .logo{font-size:20px;font-weight:800;letter-spacing:-.3px;display:flex;justify-content:space-between;align-items:center}
-  .logo span{color:var(--amber)}
-  #conn{font-size:11px;font-weight:600;color:var(--dim)}
-  #conn.on{color:var(--green)}
-  .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;-webkit-overflow-scrolling:touch}
-  .chip{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;
-    color:var(--dim);font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer}
-  .chip.on{border-color:var(--amber);background:var(--amberdark);color:var(--amber)}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
-  label{font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--dim);display:block;margin-bottom:4px}
-  input,select{background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--text);
-    padding:10px;font-size:15px;width:100%;font-family:inherit}
-  input[type=time],input[type=date]{min-height:42px;-webkit-appearance:none;appearance:none}
-  .btn{background:var(--amber);color:#141517;border:none;border-radius:9px;padding:11px 16px;
-    font-size:15px;font-weight:700;cursor:pointer;width:100%}
-  .ghost{background:transparent;color:var(--dim);border:1px solid var(--line);border-radius:9px;
-    padding:8px 12px;font-size:13px;cursor:pointer}
-  .row{display:flex;gap:8px;margin-bottom:8px}
-  .row>div{flex:1}
-  .tabs{display:flex;gap:8px;margin-bottom:14px}
-  .tabs .chip{flex:1;text-align:center}
-  .daybtn{width:38px;height:32px;border-radius:7px;border:1px solid var(--line);background:transparent;
-    color:var(--dim);font-size:11px;font-weight:700;cursor:pointer}
-  .daybtn.on{border-color:var(--amber);background:var(--amberdark);color:var(--amber)}
-  .item{display:flex;justify-content:space-between;align-items:center;padding:12px 14px}
-  .hint{font-size:12px;color:var(--dim);margin-top:8px}
-  .monthnav{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 10px}
-  .line{display:flex;justify-content:space-between;padding:4px 0;font-size:15px}
-  .line .l{color:var(--dim)} .line.bold{font-weight:800}.line.bold .l{color:var(--text)}
-  .g{color:var(--green)} .a{color:var(--amber)} .r{color:var(--red)}
-  .num{font-variant-numeric:tabular-nums}
-  h3{margin:0 0 10px;font-size:16px}
-  .dash{border-top:1px dashed var(--line);margin:10px 0}
-  .solid{border-top:2px solid var(--amber);margin:10px 0}
-  #loading{text-align:center;padding:60px 20px;color:var(--dim)}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#141517">
+  <title>Shift &amp; Pay</title>
+  <link rel="manifest" id="manifest">
+  <style>
+    :root {
+      --bg: #141517;
+      --card: #1e2023;
+      --line: #2e3136;
+      --text: #edede9;
+      --dim: #9a9c9f;
+      --accent: #f5b301;
+      --accent-bg: #3a3010;
+      --green: #7bc96f;
+      --red: #e06c60;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+      padding-bottom: 70px;
+    }
+
+    .wrap { max-width: 560px; margin: 0 auto; padding: 0 14px; }
+
+    header {
+      border-bottom: 1px solid var(--line);
+      padding: 18px 0 12px;
+      margin-bottom: 14px;
+    }
+
+    .logo {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo span { color: var(--accent); }
+
+    #conn { font-size: 11px; font-weight: 600; color: var(--dim); }
+    #conn.on { color: var(--green); }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 12px 0 2px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .chip {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--dim);
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chip.on {
+      border-color: var(--accent);
+      background: var(--accent-bg);
+      color: var(--accent);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    label {
+      font-size: 11px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--dim);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    input, select {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 10px;
+      font-size: 15px;
+      width: 100%;
+      font-family: inherit;
+    }
+    input[type=time], input[type=date] {
+      min-height: 42px;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #141517;
+      border: none;
+      border-radius: 9px;
+      padding: 11px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .ghost {
+      background: transparent;
+      color: var(--dim);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .row { display: flex; gap: 8px; margin-bottom: 8px; }
+    .row > div { flex: 1; }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tabs .chip { flex: 1; text-align: center; }
+
+    .daybtn {
+      width: 38px;
+      height: 32px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--dim);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .daybtn.on {
+      border-color: var(--accent);
+      background: var(--accent-bg);
+      color: var(--accent);
+    }
+
+    .item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+    }
+
+    .hint { font-size: 12px; color: var(--dim); margin-top: 8px; }
+
+    .monthnav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 4px 2px 10px;
+    }
+
+    .line { display: flex; justify-content: space-between; padding: 4px 0; font-size: 15px; }
+    .line .l { color: var(--dim); }
+    .line.bold { font-weight: 800; }
+    .line.bold .l { color: var(--text); }
+
+    .g { color: var(--green); }
+    .a { color: var(--accent); }
+    .r { color: var(--red); }
+    .num { font-variant-numeric: tabular-nums; }
+
+    h3 { margin: 0 0 10px; font-size: 16px; }
+
+    .dash { border-top: 1px dashed var(--line); margin: 10px 0; }
+    .solid { border-top: 2px solid var(--accent); margin: 10px 0; }
+
+    #loading { text-align: center; padding: 60px 20px; color: var(--dim); }
+  </style>
 </head>
 <body>
-<header><div class="wrap">
-  <div class="logo"><div><span>▮</span> Shift &amp; Pay</div><div id="conn">connecting…</div></div>
-  <div class="chips" id="chips"></div>
-</div></header>
-<div class="wrap" id="main"><div id="loading">Loading data…</div></div>
+  <header>
+    <div class="wrap">
+      <div class="logo">
+        <div><span>▮</span> Shift &amp; Pay</div>
+        <div id="conn">connecting…</div>
+      </div>
+      <div class="chips" id="chips"></div>
+    </div>
+  </header>
 
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-<script>
-"use strict";
-// ---------- Firebase ----------
-const firebaseConfig = {
-  apiKey: "AIzaSyCYRTllaYIZ4t-A-cWK7_lkF2dw-aHix78",
-  authDomain: "calc-app-10e8b.firebaseapp.com",
-  databaseURL: "https://calc-app-10e8b-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "calc-app-10e8b",
-  storageBucket: "calc-app-10e8b.firebasestorage.app",
-  messagingSenderId: "213353103420",
-  appId: "1:213353103420:web:bf9bbeef7bcc20276c8339"
-};
-firebase.initializeApp(firebaseConfig);
-const dbRef = firebase.database().ref("shiftpay");
+  <div class="wrap" id="main"><div id="loading">Loading…</div></div>
 
-const DAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
-const pad=n=>String(n).padStart(2,"0");
-const uid=()=>Math.random().toString(36).slice(2,10);
-const toMin=t=>{const[a,b]=(t||"0:0").split(":").map(Number);return a*60+(b||0);};
-const fmtH=m=>Math.floor(m/60)+"h "+pad(Math.round(m%60))+"m";
-const fmtKr=n=>n.toLocaleString("sv-SE",{minimumFractionDigits:2,maximumFractionDigits:2})+" kr";
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <script>
+    "use strict";
 
-// ---------- state ----------
-let data={workers:[],shifts:[]};
-let loaded=false;
-let wid=null;
-let tab="shifts";
-const now=new Date();
-let month=now.getFullYear()+"-"+pad(now.getMonth()+1);
-const today=month+"-"+pad(now.getDate());
-let sf={date:today,start:"08:00",end:"17:00",breakStart:"",breakEnd:""};
-let rf={label:"",extra:20,from:"18:00",to:"06:00",days:[]};
+    /* ================= Firebase setup =================
+     * The web config below is public by design; access control
+     * is enforced by database security rules + authentication.
+     */
+    const firebaseConfig = {
+      apiKey: "AIzaSyCYRTllaYIZ4t-A-cWK7_lkF2dw-aHix78",
+      authDomain: "calc-app-10e8b.firebaseapp.com",
+      databaseURL: "https://calc-app-10e8b-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "calc-app-10e8b",
+      storageBucket: "calc-app-10e8b.firebasestorage.app",
+      messagingSenderId: "213353103420",
+      appId: "1:213353103420:web:bf9bbeef7bcc20276c8339"
+    };
 
-const save=()=>{dbRef.set(data).catch(e=>alert("Could not save: "+e.message));};
+    firebase.initializeApp(firebaseConfig);
+    const dbRef = firebase.database().ref("shiftpay");
 
-// live sync: any change (from you or others) arrives here
-dbRef.on("value",snap=>{
-  const v=snap.val()||{};
-  data={workers:v.workers||[],shifts:v.shifts||[]};
-  // normalize (Firebase drops empty arrays)
-  data.workers.forEach(w=>{w.rules=w.rules||[];w.rules.forEach(r=>r.days=r.days||[]);});
-  if(!wid||!data.workers.find(w=>w.id===wid))wid=data.workers[0]?.id||null;
-  captureForms();
-  loaded=true;
-  render();
-},err=>{
-  document.getElementById("main").innerHTML=
-    '<div class="card r">Could not connect to the database: '+esc(err.message)+
-    '<br><br>Check the Firebase rules (Realtime Database → Rules) allow read and write.</div>';
-});
+    /* ================= Utilities ================= */
+    const $ = (id) => document.getElementById(id);
+    const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const pad = (n) => String(n).padStart(2, "0");
+    const uid = () => Math.random().toString(36).slice(2, 10);
 
-firebase.database().ref(".info/connected").on("value",s=>{
-  const el=document.getElementById("conn");
-  if(s.val()){el.textContent="● synced";el.className="on";}
-  else{el.textContent="○ offline";el.className="";}
-});
+    const toMin = (hhmm) => {
+      const [h, m] = (hhmm || "0:0").split(":").map(Number);
+      return h * 60 + (m || 0);
+    };
 
-// keep what the user is typing when a remote update re-renders
-function captureForms(){
-  const g=id=>document.getElementById(id);
-  if(g("f_date"))sf={date:g("f_date").value,start:g("f_start").value,end:g("f_end").value,
-    breakStart:g("f_bs").value,breakEnd:g("f_be").value};
-  if(g("r_label"))rf={label:g("r_label").value,extra:g("r_extra").value,
-    from:g("r_from").value,to:g("r_to").value,days:rf.days};
-}
+    const fmtHours = (min) => `${Math.floor(min / 60)}h ${pad(Math.round(min % 60))}m`;
 
-// ---------- calculation ----------
-function calcShift(shift,worker){
-  const s=toMin(shift.start);let e=toMin(shift.end);if(e<=s)e+=1440;
-  const span=e-s;
-  if(span<=0)return{worked:0,base:0,extras:[],total:0};
-  let bs=-1,be=-1;
-  if(shift.breakStart&&shift.breakEnd){
-    bs=toMin(shift.breakStart);if(bs<s)bs+=1440;
-    be=toMin(shift.breakEnd);if(be<=bs)be+=1440;
-    bs=Math.max(bs,s);be=Math.min(be,e);
-    if(be<=bs){bs=-1;be=-1;}
-  }
-  const legacyBrk=(bs<0)?Math.min(Number(shift.breakMin)||0,span):0;
-  const start=new Date(shift.date+"T00:00:00");
-  const rules=worker.rules||[];
-  const mins=rules.map(()=>0);
-  let worked=0;
-  for(let i=0;i<span;i++){
-    const abs=s+i;
-    if(bs>=0&&abs>=bs&&abs<be)continue;
-    worked++;
-    const off=Math.floor(abs/1440),tod=abs%1440;
-    const d=new Date(start);d.setDate(d.getDate()+off);
-    const dow=d.getDay();
-    rules.forEach((r,idx)=>{
-      if(r.days&&r.days.length&&!r.days.includes(dow))return;
-      const f=toMin(r.from),t=toMin(r.to);
-      const inWin=f<t?(tod>=f&&tod<t):(tod>=f||tod<t);
-      if(inWin)mins[idx]++;
-    });
-  }
-  let frac=1;
-  if(legacyBrk>0){worked=span-legacyBrk;frac=worked/span;}
-  const base=(Number(worker.baseRate)||0)/60*worked;
-  const extras=rules.map((r,idx)=>({label:r.label||"Extra",pay:(Number(r.extra)||0)/60*mins[idx]*frac}));
-  return{worked,base,extras,total:base+extras.reduce((a,x)=>a+x.pay,0)};
-}
+    const fmtKr = (n) =>
+      n.toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " kr";
 
-// ---------- render ----------
-const $=id=>document.getElementById(id);
-function worker(){return data.workers.find(w=>w.id===wid)||null;}
-function monthName(){return new Date(month+"-01T00:00:00").toLocaleDateString("en-GB",{month:"long",year:"numeric"});}
-function monthShifts(w){return data.shifts.filter(x=>x.workerId===w.id&&x.date.startsWith(month))
-  .sort((a,b)=>a.date.localeCompare(b.date)||a.start.localeCompare(b.start));}
+    const esc = (s) =>
+      String(s).replace(/[&<>"']/g, (c) =>
+        ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-function render(){
-  if(!loaded)return;
-  let c=data.workers.map(w=>`<button class="chip ${w.id===wid?"on":""}" onclick="pick('${w.id}')">${esc(w.name)}</button>`).join("");
-  c+=`<div style="display:flex;gap:6px;align-items:center">
-      <input id="nw" placeholder="New worker…" style="width:130px;padding:7px 10px" onkeydown="if(event.key==='Enter')addWorker()">
-      <button class="ghost" style="color:var(--amber);border-color:var(--amber)" onclick="addWorker()">+ Add</button></div>`;
-  $("chips").innerHTML=c;
+    /* ================= State ================= */
+    let data = { workers: [], shifts: [] };
+    let loaded = false;
+    let syncStarted = false;
+    let selectedWorkerId = null;
+    let activeTab = "shifts";
 
-  const w=worker(),m=$("main");
-  if(!w){m.innerHTML=`<div class="card">Add a worker above to get started. Each worker gets their own shifts and pay rules. Data is shared live with everyone using this app.</div>
-    <div class="card"><h3>Restore from backup</h3>
-    <button class="ghost" style="width:100%" onclick="document.getElementById('imp').click()">Import data</button>
-    <input type="file" id="imp" accept=".json" style="display:none" onchange="importData(this)"></div>`;return;}
+    const now = new Date();
+    let month = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`;
+    const today = `${month}-${pad(now.getDate())}`;
 
-  let h=`<div class="tabs">
-    <button class="chip ${tab==="shifts"?"on":""}" onclick="setTab('shifts')">Shifts</button>
-    <button class="chip ${tab==="rules"?"on":""}" onclick="setTab('rules')">Pay rules</button>
-    <button class="chip ${tab==="summary"?"on":""}" onclick="setTab('summary')">Summary</button></div>`;
+    // form models, kept across re-renders
+    let shiftForm = { date: today, start: "08:00", end: "17:00", breakStart: "", breakEnd: "" };
+    let ruleForm = { label: "", extra: 20, from: "18:00", to: "06:00", days: [] };
 
-  const shifts=monthShifts(w).map(s=>({s,r:calcShift(s,w)}));
-  const tot=shifts.reduce((a,{r})=>({min:a.min+r.worked,base:a.base+r.base,total:a.total+r.total}),{min:0,base:0,total:0});
-  const nav=`<div class="monthnav"><button class="ghost" onclick="mv(-1)">‹</button>
-    <b>${monthName()}</b><button class="ghost" onclick="mv(1)">›</button></div>`;
+    const persist = () => dbRef.set(data).catch((e) => alert("Could not save: " + e.message));
 
-  if(tab==="shifts"){
-    h+=`<div class="card"><h3>Add shift — ${esc(w.name)}</h3>
-      <div class="row"><div><label>Date</label><input type="date" id="f_date" value="${sf.date}"></div></div>
-      <div class="row"><div><label>From</label><input type="time" id="f_start" value="${sf.start}"></div>
-      <div><label>To</label><input type="time" id="f_end" value="${sf.end}"></div></div>
-      <div class="row"><div><label>Break from (optional)</label><input type="time" id="f_bs" value="${sf.breakStart}"></div>
-      <div><label>Break to</label><input type="time" id="f_be" value="${sf.breakEnd}"></div></div>
-      <button class="btn" onclick="addShift()">Save shift</button>
-      <div class="hint">If “To” is earlier than “From”, it counts as an overnight shift. Leave break empty if there was none.</div></div>`;
-    h+=nav;
-    if(!shifts.length)h+=`<div class="card" style="color:var(--dim)">No shifts in ${monthName()} yet.</div>`;
-    for(const{s,r}of shifts){
-      const d=new Date(s.date+"T00:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
-      const brkTxt=s.breakStart?`break ${s.breakStart}–${s.breakEnd}`:(s.breakMin?`break ${s.breakMin} min`:"no break");
-      h+=`<div class="card item"><div><b>${d}</b>
-        <div style="font-size:13px;color:var(--dim)">${s.start}–${s.end} · ${brkTxt}</div></div>
-        <div style="text-align:right"><b class="a">${fmtH(r.worked)}</b>
-        <div style="font-size:13px;color:var(--dim)" class="num">${fmtKr(r.total)}</div>
-        <button class="ghost r" style="border:none;padding:2px 8px;font-size:12px" onclick="delShift('${s.id}')">remove</button></div></div>`;
-    }
-    if(shifts.length)h+=`<div class="card line bold"><span class="l">Total ${monthName()}</span><span class="a num">${fmtH(tot.min)}</span></div>`;
-  }
+    const currentWorker = () => data.workers.find((w) => w.id === selectedWorkerId) || null;
 
-  if(tab==="rules"){
-    h+=`<div class="card"><h3>Base pay — ${esc(w.name)}</h3>
-      <div class="row"><div><label>Hourly rate (kr/h)</label>
-      <input type="number" value="${w.baseRate}" onchange="upd('baseRate',this.value)"></div>
-      <div><label>Semesterersättning (%)</label>
-      <input type="number" value="${w.vacationPct}" onchange="upd('vacationPct',this.value)"></div></div></div>`;
-    h+=`<div class="card"><h3>Add extra rate (OB-tillägg)</h3>
-      <div class="hint" style="margin:0 0 10px">Extra kr/hour on top of base pay, during a time window. Select days, or leave all unselected for every day. Windows can cross midnight (e.g. 18:00 → 06:00).</div>
-      <div class="row"><div style="flex:1.5"><label>Name</label><input id="r_label" placeholder="e.g. Evening OB" value="${esc(rf.label)}"></div>
-      <div><label>+ kr/h</label><input type="number" id="r_extra" value="${rf.extra}"></div></div>
-      <div class="row"><div><label>From</label><input type="time" id="r_from" value="${rf.from}"></div>
-      <div><label>To</label><input type="time" id="r_to" value="${rf.to}"></div></div>
-      <label>Days</label><div style="display:flex;gap:6px;margin-bottom:12px">
-      ${[1,2,3,4,5,6,0].map(d=>`<button class="daybtn ${rf.days.includes(d)?"on":""}" onclick="togDay(${d})">${DAYS[d]}</button>`).join("")}
-      </div><button class="btn" onclick="addRule()">Add rule</button></div>`;
-    for(const r of (w.rules||[])){
-      h+=`<div class="card item"><div><b>${esc(r.label||"Extra")} <span class="g">+${r.extra} kr/h</span></b>
-        <div style="font-size:13px;color:var(--dim)">${r.from}–${r.to} · ${r.days&&r.days.length?r.days.map(d=>DAYS[d]).join(", "):"every day"}</div></div>
-        <button class="ghost r" onclick="delRule('${r.id}')">Delete</button></div>`;
-    }
-    h+=`<button class="ghost r" style="width:100%;margin-top:8px" onclick="delWorker()">Delete worker “${esc(w.name)}”</button>`;
-    h+=`<div class="card" style="margin-top:12px"><h3>Backup</h3>
-      <div class="row"><button class="ghost" style="flex:1" onclick="exportData()">Export data</button>
-      <button class="ghost" style="flex:1" onclick="document.getElementById('imp').click()">Import data</button></div>
-      <input type="file" id="imp" accept=".json" style="display:none" onchange="importData(this)">
-      <div class="hint">Data is stored in your Firebase database and shared with everyone using the app. Export a backup now and then to be safe. Importing REPLACES all current data.</div></div>`;
-  }
+    const monthLabel = () =>
+      new Date(month + "-01T00:00:00").toLocaleDateString("en-GB", { month: "long", year: "numeric" });
 
-  if(tab==="summary"){
-    const vac=tot.total*((Number(w.vacationPct)||0)/100);
-    h+=nav;
-    h+=`<div class="card" style="padding:18px">
-      <div style="font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim)">Pay summary</div>
-      <div style="font-size:22px;font-weight:800;margin-bottom:14px">${esc(w.name)} · ${monthName()}</div>
-      <div class="line"><span class="l">Hours worked (${shifts.length} shifts)</span><span class="num">${fmtH(tot.min)}</span></div>
-      <div class="line"><span class="l">Base pay (${w.baseRate} kr/h)</span><span class="num">${fmtKr(tot.base)}</span></div>`;
-    for(const rule of (w.rules||[])){
-      const p=shifts.reduce((a,{r})=>a+(r.extras.find(e=>e.label===(rule.label||"Extra"))?.pay||0),0);
-      if(p>0)h+=`<div class="line"><span class="l">${esc(rule.label||"Extra")} (+${rule.extra} kr/h)</span><span class="g num">${fmtKr(p)}</span></div>`;
-    }
-    h+=`<div class="dash"></div>
-      <div class="line bold"><span class="l">Subtotal</span><span class="num">${fmtKr(tot.total)}</span></div>
-      <div class="line"><span class="l">Semesterersättning ${w.vacationPct||0}%</span><span class="g num">${fmtKr(vac)}</span></div>
-      <div class="solid"></div>
-      <div class="line bold" style="font-size:19px"><span class="l">Total gross pay</span><span class="a num">${fmtKr(tot.total+vac)}</span></div>
-      <div class="hint">Before tax. Break time is unpaid and excluded from both base pay and extra rates.</div></div>`;
-    if(data.workers.length>1){
-      h+=`<div class="card"><h3>All workers · ${monthName()}</h3>`;
-      for(const x of data.workers){
-        const rs=data.shifts.filter(s=>s.workerId===x.id&&s.date.startsWith(month)).map(s=>calcShift(s,x));
-        const t=rs.reduce((a,r)=>({min:a.min+r.worked,pay:a.pay+r.total}),{min:0,pay:0});
-        const g=t.pay*(1+(Number(x.vacationPct)||0)/100);
-        h+=`<div class="line"><span class="l">${esc(x.name)} · ${fmtH(t.min)}</span><span class="num">${fmtKr(g)}</span></div>`;
+    const shiftsForMonth = (worker) =>
+      data.shifts
+        .filter((s) => s.workerId === worker.id && s.date.startsWith(month))
+        .sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start));
+
+    /* ================= Authentication ================= */
+    firebase.auth().onAuthStateChanged((user) => {
+      if (user) {
+        startSync();
+      } else {
+        loaded = false;
+        renderLogin();
       }
-      h+=`</div>`;
+    });
+
+    function startSync() {
+      if (syncStarted) return;
+      syncStarted = true;
+
+      dbRef.on("value", (snap) => {
+        const value = snap.val() || {};
+        data = { workers: value.workers || [], shifts: value.shifts || [] };
+
+        // Firebase drops empty arrays, restore defaults
+        data.workers.forEach((w) => {
+          w.rules = w.rules || [];
+          w.rules.forEach((r) => (r.days = r.days || []));
+        });
+
+        if (!selectedWorkerId || !currentWorker()) {
+          selectedWorkerId = data.workers[0]?.id || null;
+        }
+        captureForms();
+        loaded = true;
+        render();
+      }, (err) => {
+        $("main").innerHTML =
+          `<div class="card r">Could not read the database: ${esc(err.message)}<br><br>` +
+          `Make sure your account has access.</div>`;
+      });
+
+      firebase.database().ref(".info/connected").on("value", (snap) => {
+        const el = $("conn");
+        el.textContent = snap.val() ? "● synced" : "○ offline";
+        el.className = snap.val() ? "on" : "";
+      });
     }
-  }
-  m.innerHTML=h;
-}
 
-// ---------- actions ----------
-window.pick=id=>{wid=id;render();};
-window.setTab=t=>{captureForms();tab=t;render();};
-window.mv=d=>{const[y,m0]=month.split("-").map(Number);const nd=new Date(y,m0-1+d,1);
-  month=nd.getFullYear()+"-"+pad(nd.getMonth()+1);render();};
-window.addWorker=()=>{const el=$("nw");const n=(el.value||"").trim();if(!n)return;
-  const w={id:uid(),name:n,baseRate:150,vacationPct:12,rules:[]};
-  data.workers.push(w);wid=w.id;save();render();};
-window.upd=(k,v)=>{const w=worker();if(w){w[k]=v;save();render();}};
-window.delWorker=()=>{const w=worker();if(!w)return;
-  if(!confirm("Delete "+w.name+" and all their shifts?"))return;
-  data.workers=data.workers.filter(x=>x.id!==w.id);
-  data.shifts=data.shifts.filter(s=>s.workerId!==w.id);
-  wid=data.workers[0]?.id||null;save();render();};
-window.addShift=()=>{
-  const bs=$("f_bs").value,be=$("f_be").value;
-  if((bs&&!be)||(!bs&&be))return alert("Fill in both break times, or leave both empty.");
-  sf={date:$("f_date").value,start:$("f_start").value,end:$("f_end").value,breakStart:bs,breakEnd:be};
-  if(!sf.date||!sf.start||!sf.end)return alert("Fill in date, from and to.");
-  data.shifts.push({id:uid(),workerId:wid,...sf});save();render();};
-window.delShift=id=>{data.shifts=data.shifts.filter(s=>s.id!==id);save();render();};
-window.togDay=d=>{captureForms();
-  rf.days=rf.days.includes(d)?rf.days.filter(x=>x!==d):[...rf.days,d];render();};
-window.addRule=()=>{const w=worker();if(!w)return;
-  w.rules=w.rules||[];
-  w.rules.push({id:uid(),label:$("r_label").value,extra:Number($("r_extra").value)||0,
-    from:$("r_from").value,to:$("r_to").value,days:[...rf.days]});
-  rf={label:"",extra:20,from:"18:00",to:"06:00",days:[]};save();render();};
-window.delRule=id=>{const w=worker();w.rules=w.rules.filter(r=>r.id!==id);save();render();};
-window.exportData=()=>{
-  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
-  a.download="shift-pay-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();};
-window.importData=el=>{
-  const f=el.files[0];if(!f)return;
-  const r=new FileReader();
-  r.onload=()=>{try{const d=JSON.parse(r.result);
-    if(!d.workers||!d.shifts)throw new Error("Wrong file format");
-    if(!confirm("This replaces ALL current data for everyone. Continue?"))return;
-    data={workers:d.workers,shifts:d.shifts};wid=data.workers[0]?.id||null;save();render();alert("Data imported.");}
-    catch(e){alert("Could not import: "+e.message);}};
-  r.readAsText(f);};
+    function renderLogin(message) {
+      $("chips").innerHTML = "";
+      $("conn").textContent = "";
+      $("main").innerHTML = `
+        <div class="card" style="margin-top:20px">
+          <h3>Log in</h3>
+          ${message ? `<div class="hint r" style="margin:0 0 10px">${esc(message)}</div>` : ""}
+          <div class="row"><div>
+            <label>Email</label>
+            <input type="email" id="loginEmail" autocomplete="username">
+          </div></div>
+          <div class="row"><div>
+            <label>Password</label>
+            <input type="password" id="loginPassword" autocomplete="current-password"
+              onkeydown="if(event.key==='Enter')signInWithEmail()">
+          </div></div>
+          <button class="btn" onclick="signInWithEmail()">Log in</button>
+          <div class="dash"></div>
+          <button class="ghost" style="width:100%" onclick="signInWithGoogle()">Sign in with Google</button>
+        </div>`;
+    }
 
-// simple PWA manifest so "Add to Home Screen" / PWABuilder works nicely
-const manifest={name:"Shift & Pay",short_name:"ShiftPay",start_url:".",display:"standalone",
-  background_color:"#141517",theme_color:"#141517",
-  icons:[{src:"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="%23141517"/><text x="50" y="66" font-size="48" text-anchor="middle" fill="%23F5B301" font-family="sans-serif" font-weight="bold">▮S</text></svg>'),sizes:"any",type:"image/svg+xml"}]};
-document.getElementById("manifest").href="data:application/json,"+encodeURIComponent(JSON.stringify(manifest));
-</script>
+    window.signInWithEmail = async () => {
+      const email = $("loginEmail").value.trim();
+      const password = $("loginPassword").value;
+      if (!email || !password) return;
+      try {
+        await firebase.auth().signInWithEmailAndPassword(email, password);
+      } catch (e) {
+        const msg = e.code === "auth/invalid-credential" ? "Wrong email or password." : e.message;
+        renderLogin(msg);
+      }
+    };
+
+    window.signInWithGoogle = async () => {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      try {
+        await firebase.auth().signInWithPopup(provider);
+      } catch (e) {
+        if (e.code === "auth/popup-blocked") {
+          firebase.auth().signInWithRedirect(provider);
+        } else if (e.code !== "auth/popup-closed-by-user") {
+          renderLogin(e.message);
+        }
+      }
+    };
+
+    window.signOut = () => firebase.auth().signOut().then(() => location.reload());
+
+    /* ================= Pay calculation =================
+     * A shift is evaluated minute by minute so that time-based
+     * extras (OB) and the break window are applied exactly where
+     * they occur, including across midnight for overnight shifts.
+     */
+    function calcShift(shift, worker) {
+      const start = toMin(shift.start);
+      let end = toMin(shift.end);
+      if (end <= start) end += 1440; // overnight shift
+      const span = end - start;
+      if (span <= 0) return { worked: 0, base: 0, extras: [], total: 0 };
+
+      // resolve break window within the shift, if any
+      let breakStart = -1, breakEnd = -1;
+      if (shift.breakStart && shift.breakEnd) {
+        breakStart = toMin(shift.breakStart);
+        if (breakStart < start) breakStart += 1440;
+        breakEnd = toMin(shift.breakEnd);
+        if (breakEnd <= breakStart) breakEnd += 1440;
+        breakStart = Math.max(breakStart, start);
+        breakEnd = Math.min(breakEnd, end);
+        if (breakEnd <= breakStart) breakStart = breakEnd = -1;
+      }
+
+      // shifts saved before break windows existed only carry a length
+      const legacyBreak = breakStart < 0 ? Math.min(Number(shift.breakMin) || 0, span) : 0;
+
+      const shiftDate = new Date(shift.date + "T00:00:00");
+      const rules = worker.rules || [];
+      const ruleMinutes = rules.map(() => 0);
+      let worked = 0;
+
+      for (let i = 0; i < span; i++) {
+        const abs = start + i;
+        if (breakStart >= 0 && abs >= breakStart && abs < breakEnd) continue; // unpaid break
+
+        worked++;
+        const dayOffset = Math.floor(abs / 1440);
+        const timeOfDay = abs % 1440;
+        const d = new Date(shiftDate);
+        d.setDate(d.getDate() + dayOffset);
+        const weekday = d.getDay();
+
+        rules.forEach((rule, idx) => {
+          if (rule.days.length && !rule.days.includes(weekday)) return;
+          const from = toMin(rule.from), to = toMin(rule.to);
+          const inWindow = from < to
+            ? timeOfDay >= from && timeOfDay < to
+            : timeOfDay >= from || timeOfDay < to; // window wraps midnight
+          if (inWindow) ruleMinutes[idx]++;
+        });
+      }
+
+      let scale = 1;
+      if (legacyBreak > 0) {
+        worked = span - legacyBreak;
+        scale = worked / span;
+      }
+
+      const base = ((Number(worker.baseRate) || 0) / 60) * worked;
+      const extras = rules.map((rule, idx) => ({
+        label: rule.label || "Extra",
+        pay: ((Number(rule.extra) || 0) / 60) * ruleMinutes[idx] * scale,
+      }));
+
+      return { worked, base, extras, total: base + extras.reduce((sum, e) => sum + e.pay, 0) };
+    }
+
+    /* ================= Rendering ================= */
+
+    // preserve in-progress form input when a remote update re-renders
+    function captureForms() {
+      if ($("shiftDate")) {
+        shiftForm = {
+          date: $("shiftDate").value,
+          start: $("shiftStart").value,
+          end: $("shiftEnd").value,
+          breakStart: $("breakStart").value,
+          breakEnd: $("breakEnd").value,
+        };
+      }
+      if ($("ruleLabel")) {
+        ruleForm = {
+          label: $("ruleLabel").value,
+          extra: $("ruleExtra").value,
+          from: $("ruleFrom").value,
+          to: $("ruleTo").value,
+          days: ruleForm.days,
+        };
+      }
+    }
+
+    function render() {
+      if (!loaded) return;
+      renderChips();
+
+      const worker = currentWorker();
+      if (!worker) {
+        $("main").innerHTML = `
+          <div class="card">Add a worker above to get started. Each worker has their own
+          shifts and pay rules. All data is shared live between users.</div>
+          <div class="card"><h3>Restore from backup</h3>
+            <button class="ghost" style="width:100%" onclick="$('importFile').click()">Import data</button>
+            <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(this)">
+          </div>`;
+        return;
+      }
+
+      const results = shiftsForMonth(worker).map((s) => ({ shift: s, calc: calcShift(s, worker) }));
+      const totals = results.reduce(
+        (acc, { calc }) => ({
+          min: acc.min + calc.worked,
+          base: acc.base + calc.base,
+          total: acc.total + calc.total,
+        }),
+        { min: 0, base: 0, total: 0 }
+      );
+
+      let html = `
+        <div class="tabs">
+          <button class="chip ${activeTab === "shifts" ? "on" : ""}" onclick="switchTab('shifts')">Shifts</button>
+          <button class="chip ${activeTab === "rules" ? "on" : ""}" onclick="switchTab('rules')">Pay rules</button>
+          <button class="chip ${activeTab === "summary" ? "on" : ""}" onclick="switchTab('summary')">Summary</button>
+        </div>`;
+
+      if (activeTab === "shifts") html += renderShiftsTab(worker, results, totals);
+      if (activeTab === "rules") html += renderRulesTab(worker);
+      if (activeTab === "summary") html += renderSummaryTab(worker, results, totals);
+
+      $("main").innerHTML = html;
+    }
+
+    function renderChips() {
+      const chips = data.workers
+        .map((w) =>
+          `<button class="chip ${w.id === selectedWorkerId ? "on" : ""}"
+            onclick="selectWorker('${w.id}')">${esc(w.name)}</button>`)
+        .join("");
+
+      $("chips").innerHTML = chips + `
+        <div style="display:flex;gap:6px;align-items:center">
+          <input id="newWorkerName" placeholder="New worker…" style="width:130px;padding:7px 10px"
+            onkeydown="if(event.key==='Enter')addWorker()">
+          <button class="ghost" style="color:var(--accent);border-color:var(--accent)"
+            onclick="addWorker()">+ Add</button>
+          <button class="ghost" onclick="signOut()">Log out</button>
+        </div>`;
+    }
+
+    function monthNav() {
+      return `
+        <div class="monthnav">
+          <button class="ghost" onclick="moveMonth(-1)">‹</button>
+          <b>${monthLabel()}</b>
+          <button class="ghost" onclick="moveMonth(1)">›</button>
+        </div>`;
+    }
+
+    function renderShiftsTab(worker, results, totals) {
+      let html = `
+        <div class="card"><h3>Add shift — ${esc(worker.name)}</h3>
+          <div class="row"><div><label>Date</label>
+            <input type="date" id="shiftDate" value="${shiftForm.date}"></div></div>
+          <div class="row">
+            <div><label>From</label><input type="time" id="shiftStart" value="${shiftForm.start}"></div>
+            <div><label>To</label><input type="time" id="shiftEnd" value="${shiftForm.end}"></div>
+          </div>
+          <div class="row">
+            <div><label>Break from (optional)</label>
+              <input type="time" id="breakStart" value="${shiftForm.breakStart}"></div>
+            <div><label>Break to</label>
+              <input type="time" id="breakEnd" value="${shiftForm.breakEnd}"></div>
+          </div>
+          <button class="btn" onclick="addShift()">Save shift</button>
+          <div class="hint">If “To” is earlier than “From”, the shift is treated as overnight.
+            Leave break empty if there was none.</div>
+        </div>`;
+
+      html += monthNav();
+
+      if (!results.length) {
+        html += `<div class="card" style="color:var(--dim)">No shifts in ${monthLabel()} yet.</div>`;
+      }
+
+      for (const { shift, calc } of results) {
+        const dateLabel = new Date(shift.date + "T00:00:00")
+          .toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+        const breakLabel = shift.breakStart
+          ? `break ${shift.breakStart}–${shift.breakEnd}`
+          : shift.breakMin ? `break ${shift.breakMin} min` : "no break";
+
+        html += `
+          <div class="card item">
+            <div><b>${dateLabel}</b>
+              <div style="font-size:13px;color:var(--dim)">${shift.start}–${shift.end} · ${breakLabel}</div>
+            </div>
+            <div style="text-align:right">
+              <b class="a">${fmtHours(calc.worked)}</b>
+              <div style="font-size:13px;color:var(--dim)" class="num">${fmtKr(calc.total)}</div>
+              <button class="ghost r" style="border:none;padding:2px 8px;font-size:12px"
+                onclick="deleteShift('${shift.id}')">remove</button>
+            </div>
+          </div>`;
+      }
+
+      if (results.length) {
+        html += `
+          <div class="card line bold">
+            <span class="l">Total ${monthLabel()}</span>
+            <span class="a num">${fmtHours(totals.min)}</span>
+          </div>`;
+      }
+      return html;
+    }
+
+    function renderRulesTab(worker) {
+      let html = `
+        <div class="card"><h3>Base pay — ${esc(worker.name)}</h3>
+          <div class="row">
+            <div><label>Hourly rate (kr/h)</label>
+              <input type="number" value="${worker.baseRate}"
+                onchange="updateWorker('baseRate', this.value)"></div>
+            <div><label>Semesterersättning (%)</label>
+              <input type="number" value="${worker.vacationPct}"
+                onchange="updateWorker('vacationPct', this.value)"></div>
+          </div>
+        </div>
+
+        <div class="card"><h3>Add extra rate (OB-tillägg)</h3>
+          <div class="hint" style="margin:0 0 10px">Extra kr/hour on top of base pay during a time
+            window. Select days, or leave all unselected for every day. Windows can cross midnight
+            (e.g. 18:00 → 06:00).</div>
+          <div class="row">
+            <div style="flex:1.5"><label>Name</label>
+              <input id="ruleLabel" placeholder="e.g. Evening OB" value="${esc(ruleForm.label)}"></div>
+            <div><label>+ kr/h</label>
+              <input type="number" id="ruleExtra" value="${ruleForm.extra}"></div>
+          </div>
+          <div class="row">
+            <div><label>From</label><input type="time" id="ruleFrom" value="${ruleForm.from}"></div>
+            <div><label>To</label><input type="time" id="ruleTo" value="${ruleForm.to}"></div>
+          </div>
+          <label>Days</label>
+          <div style="display:flex;gap:6px;margin-bottom:12px">
+            ${[1, 2, 3, 4, 5, 6, 0].map((d) =>
+              `<button class="daybtn ${ruleForm.days.includes(d) ? "on" : ""}"
+                onclick="toggleRuleDay(${d})">${DAYS[d]}</button>`).join("")}
+          </div>
+          <button class="btn" onclick="addRule()">Add rule</button>
+        </div>`;
+
+      for (const rule of worker.rules) {
+        const daysLabel = rule.days.length ? rule.days.map((d) => DAYS[d]).join(", ") : "every day";
+        html += `
+          <div class="card item">
+            <div><b>${esc(rule.label || "Extra")} <span class="g">+${rule.extra} kr/h</span></b>
+              <div style="font-size:13px;color:var(--dim)">${rule.from}–${rule.to} · ${daysLabel}</div>
+            </div>
+            <button class="ghost r" onclick="deleteRule('${rule.id}')">Delete</button>
+          </div>`;
+      }
+
+      html += `
+        <button class="ghost r" style="width:100%;margin-top:8px"
+          onclick="deleteWorker()">Delete worker “${esc(worker.name)}”</button>
+
+        <div class="card" style="margin-top:12px"><h3>Backup</h3>
+          <div class="row">
+            <button class="ghost" style="flex:1" onclick="exportData()">Export data</button>
+            <button class="ghost" style="flex:1" onclick="$('importFile').click()">Import data</button>
+          </div>
+          <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(this)">
+          <div class="hint">Export a backup now and then. Importing replaces all current data.</div>
+        </div>`;
+      return html;
+    }
+
+    function renderSummaryTab(worker, results, totals) {
+      const vacation = totals.total * ((Number(worker.vacationPct) || 0) / 100);
+
+      let html = monthNav() + `
+        <div class="card" style="padding:18px">
+          <div style="font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim)">
+            Pay summary</div>
+          <div style="font-size:22px;font-weight:800;margin-bottom:14px">
+            ${esc(worker.name)} · ${monthLabel()}</div>
+          <div class="line"><span class="l">Hours worked (${results.length} shifts)</span>
+            <span class="num">${fmtHours(totals.min)}</span></div>
+          <div class="line"><span class="l">Base pay (${worker.baseRate} kr/h)</span>
+            <span class="num">${fmtKr(totals.base)}</span></div>`;
+
+      for (const rule of worker.rules) {
+        const pay = results.reduce((sum, { calc }) =>
+          sum + (calc.extras.find((e) => e.label === (rule.label || "Extra"))?.pay || 0), 0);
+        if (pay > 0) {
+          html += `<div class="line"><span class="l">${esc(rule.label || "Extra")}
+            (+${rule.extra} kr/h)</span><span class="g num">${fmtKr(pay)}</span></div>`;
+        }
+      }
+
+      html += `
+          <div class="dash"></div>
+          <div class="line bold"><span class="l">Subtotal</span>
+            <span class="num">${fmtKr(totals.total)}</span></div>
+          <div class="line"><span class="l">Semesterersättning ${worker.vacationPct || 0}%</span>
+            <span class="g num">${fmtKr(vacation)}</span></div>
+          <div class="solid"></div>
+          <div class="line bold" style="font-size:19px"><span class="l">Total gross pay</span>
+            <span class="a num">${fmtKr(totals.total + vacation)}</span></div>
+          <div class="hint">Before tax. Break time is unpaid and excluded from both base pay
+            and extra rates.</div>
+        </div>`;
+
+      if (data.workers.length > 1) {
+        html += `<div class="card"><h3>All workers · ${monthLabel()}</h3>`;
+        for (const w of data.workers) {
+          const calcs = data.shifts
+            .filter((s) => s.workerId === w.id && s.date.startsWith(month))
+            .map((s) => calcShift(s, w));
+          const t = calcs.reduce(
+            (acc, c) => ({ min: acc.min + c.worked, pay: acc.pay + c.total }),
+            { min: 0, pay: 0 });
+          const gross = t.pay * (1 + (Number(w.vacationPct) || 0) / 100);
+          html += `<div class="line"><span class="l">${esc(w.name)} · ${fmtHours(t.min)}</span>
+            <span class="num">${fmtKr(gross)}</span></div>`;
+        }
+        html += `</div>`;
+      }
+      return html;
+    }
+
+    /* ================= Actions ================= */
+    window.selectWorker = (id) => { selectedWorkerId = id; render(); };
+    window.switchTab = (tab) => { captureForms(); activeTab = tab; render(); };
+
+    window.moveMonth = (delta) => {
+      const [y, m] = month.split("-").map(Number);
+      const d = new Date(y, m - 1 + delta, 1);
+      month = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+      render();
+    };
+
+    window.addWorker = () => {
+      const name = ($("newWorkerName").value || "").trim();
+      if (!name) return;
+      const worker = { id: uid(), name, baseRate: 150, vacationPct: 12, rules: [] };
+      data.workers.push(worker);
+      selectedWorkerId = worker.id;
+      persist();
+      render();
+    };
+
+    window.updateWorker = (key, value) => {
+      const worker = currentWorker();
+      if (!worker) return;
+      worker[key] = value;
+      persist();
+      render();
+    };
+
+    window.deleteWorker = () => {
+      const worker = currentWorker();
+      if (!worker || !confirm(`Delete ${worker.name} and all their shifts?`)) return;
+      data.workers = data.workers.filter((w) => w.id !== worker.id);
+      data.shifts = data.shifts.filter((s) => s.workerId !== worker.id);
+      selectedWorkerId = data.workers[0]?.id || null;
+      persist();
+      render();
+    };
+
+    window.addShift = () => {
+      const breakStart = $("breakStart").value;
+      const breakEnd = $("breakEnd").value;
+      if ((breakStart && !breakEnd) || (!breakStart && breakEnd)) {
+        alert("Fill in both break times, or leave both empty.");
+        return;
+      }
+      shiftForm = {
+        date: $("shiftDate").value,
+        start: $("shiftStart").value,
+        end: $("shiftEnd").value,
+        breakStart,
+        breakEnd,
+      };
+      if (!shiftForm.date || !shiftForm.start || !shiftForm.end) {
+        alert("Fill in date, from and to.");
+        return;
+      }
+      data.shifts.push({ id: uid(), workerId: selectedWorkerId, ...shiftForm });
+      persist();
+      render();
+    };
+
+    window.deleteShift = (id) => {
+      data.shifts = data.shifts.filter((s) => s.id !== id);
+      persist();
+      render();
+    };
+
+    window.toggleRuleDay = (day) => {
+      captureForms();
+      ruleForm.days = ruleForm.days.includes(day)
+        ? ruleForm.days.filter((d) => d !== day)
+        : [...ruleForm.days, day];
+      render();
+    };
+
+    window.addRule = () => {
+      const worker = currentWorker();
+      if (!worker) return;
+      worker.rules.push({
+        id: uid(),
+        label: $("ruleLabel").value,
+        extra: Number($("ruleExtra").value) || 0,
+        from: $("ruleFrom").value,
+        to: $("ruleTo").value,
+        days: [...ruleForm.days],
+      });
+      ruleForm = { label: "", extra: 20, from: "18:00", to: "06:00", days: [] };
+      persist();
+      render();
+    };
+
+    window.deleteRule = (id) => {
+      const worker = currentWorker();
+      worker.rules = worker.rules.filter((r) => r.id !== id);
+      persist();
+      render();
+    };
+
+    window.exportData = () => {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `shift-pay-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      link.click();
+    };
+
+    window.importData = (input) => {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          if (!imported.workers || !imported.shifts) throw new Error("Unrecognized file format");
+          if (!confirm("This replaces ALL current data for everyone. Continue?")) return;
+          data = { workers: imported.workers, shifts: imported.shifts };
+          selectedWorkerId = data.workers[0]?.id || null;
+          persist();
+          render();
+        } catch (e) {
+          alert("Could not import: " + e.message);
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    /* ================= PWA manifest ================= */
+    const manifest = {
+      name: "Shift & Pay",
+      short_name: "ShiftPay",
+      start_url: ".",
+      display: "standalone",
+      background_color: "#141517",
+      theme_color: "#141517",
+      icons: [{
+        src: "data:image/svg+xml," + encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' +
+          '<rect width="100" height="100" rx="20" fill="%23141517"/>' +
+          '<text x="50" y="66" font-size="48" text-anchor="middle" fill="%23F5B301" ' +
+          'font-family="sans-serif" font-weight="bold">▮S</text></svg>'),
+        sizes: "any",
+        type: "image/svg+xml",
+      }],
+    };
+    $("manifest").href = "data:application/json," + encodeURIComponent(JSON.stringify(manifest));
+  </script>
 </body>
 </html>
